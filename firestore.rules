@@ -1,0 +1,200 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Shared Security Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'baserechaken@gmail.com'
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidProjectId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 80 && id.matches('^[a-z0-9._-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Validation Blueprints (no resource/diff calls inside!) ---
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'onboardingCompleted', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'role', 'onboardingCompleted', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == request.auth.uid
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 80
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 512 && (data.photoURL.size() == 0 || data.photoURL.matches('^https://.*'))))
+        && data.role == 'user'
+        && data.onboardingCompleted is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateInfo(data) {
+      return data.keys().hasAll(['uid', 'email', 'emailVerified', 'plan', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'emailVerified', 'plan', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == request.auth.uid
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && data.emailVerified is bool
+        && data.plan == 'free'
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProjectMeta(data) {
+      return data.keys().hasAll(['projectId', 'ownerId', 'name', 'language', 'entryFile', 'isScaffoldOnly', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['projectId', 'ownerId', 'name', 'language', 'description', 'entryFile', 'template', 'isScaffoldOnly', 'createdAt', 'updatedAt'])
+        && data.projectId is string
+        && data.projectId.size() >= 1
+        && data.projectId.size() <= 80
+        && data.projectId.matches('^[a-z0-9._-]+$')
+        && data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerId == request.auth.uid
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 80
+        && data.language is string
+        && data.language.size() >= 1
+        && data.language.size() <= 40
+        && (!('description' in data) || (data.description is string && data.description.size() <= 400))
+        && data.entryFile is string
+        && data.entryFile.size() >= 1
+        && data.entryFile.size() <= 200
+        && (!('template' in data) || (data.template is string && data.template.size() <= 64))
+        && data.isScaffoldOnly is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection: /admins/{adminUid} ---
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // --- Collection: /users/{userId} (non-PII profile) ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidUserProfile(incoming())
+        && isVerifiedOwner(userId)
+        && isValidId(userId)
+        && incoming().uid == existing().uid
+        && incoming().role == existing().role
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'onboardingCompleted', 'updatedAt']);
+      allow delete: if isValidId(userId) && isVerifiedOwner(userId);
+
+      // --- Subcollection: /users/{userId}/private/{docId} (PII isolation) ---
+      match /private/{docId} {
+        allow get: if isValidId(userId) && docId == 'profile' && (isOwner(userId) || isAdmin());
+        allow list: if false;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && docId == 'profile'
+          && isValidPrivateInfo(incoming())
+          && incoming().uid == userId
+          && incoming().email == request.auth.token.email
+          && incoming().emailVerified == request.auth.token.email_verified
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidPrivateInfo(incoming())
+          && isVerifiedOwner(userId)
+          && isValidId(userId)
+          && docId == 'profile'
+          && incoming().uid == existing().uid
+          && incoming().plan == existing().plan
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().email == request.auth.token.email
+          && incoming().emailVerified == request.auth.token.email_verified
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'emailVerified', 'updatedAt']);
+        allow delete: if isValidId(userId) && docId == 'profile' && isVerifiedOwner(userId);
+      }
+
+      // --- Subcollection: /users/{userId}/projects/{projectId} ---
+      match /projects/{projectId} {
+        allow get: if isValidId(userId)
+          && isValidProjectId(projectId)
+          && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn()
+          && isOwner(userId)
+          && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidProjectId(projectId)
+          && isValidProjectMeta(incoming())
+          && incoming().projectId == projectId
+          && incoming().ownerId == userId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidProjectMeta(incoming())
+          && isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidProjectId(projectId)
+          && incoming().projectId == existing().projectId
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'language', 'description', 'entryFile', 'updatedAt']);
+        allow delete: if isValidId(userId)
+          && isValidProjectId(projectId)
+          && isVerifiedOwner(userId);
+      }
+    }
+  }
+}

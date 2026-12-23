@@ -1,0 +1,8 @@
+{
+  "hash": "c1a588d18d0812f1524173511121cc064c84acf41b7f365cc4756681fd29eede",
+  "toolchain": "GNU Make + GCC",
+  "commandDisplay": "make && ./.uade/artifacts/app",
+  "artifactName": "app",
+  "diagnostics": [],
+  "builtAt": "2026-12-22T06:26:05.560Z"
+}

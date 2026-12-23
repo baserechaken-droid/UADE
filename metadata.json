@@ -1,0 +1,6 @@
+{
+  "name": "UADE — Universal Android Development Environment",
+  "description": "A standalone mobile-first IDE, multi-language compiler workbench, real terminal emulator, interactive debugger, Git workspace, and extensible toolchain manager designed for Android ARM64 and Linux environments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

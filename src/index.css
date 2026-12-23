@@ -1,0 +1,175 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Light theme — separately designed & WCAG AA verified */
+:root {
+  --bg-canvas: #f5f7fa;
+  --bg-surface: #ffffff;
+  --bg-elevated: #eaeff5;
+  --bg-inset: #eef2f7;
+  --border-line: #cfd7e3;
+  --text-ink: #14181f;
+  --text-muted: #475467;
+  --text-subtle: #5c697c;
+  --accent: #f2b544;
+  --accent-text: #8a5300;
+  --accent-hover: #dfa02c;
+  --accent-ink: #14181f;
+  --accent-soft: rgba(184, 115, 0, 0.12);
+  --ok: #147d59;
+  --warn: #9a5b00;
+  --err: #c0362f;
+  color-scheme: light;
+}
+
+/* Dark theme — calm, focused mobile IDE palette */
+.dark {
+  --bg-canvas: #14181f;
+  --bg-surface: #1c222c;
+  --bg-elevated: #232a36;
+  --bg-inset: #10141b;
+  --border-line: #2c3545;
+  --text-ink: #e8ebf0;
+  --text-muted: #9aa5b5;
+  --text-subtle: #8290a4;
+  --accent: #f2b544;
+  --accent-text: #f2b544;
+  --accent-hover: #f7c769;
+  --accent-ink: #14181f;
+  --accent-soft: rgba(242, 181, 68, 0.15);
+  --ok: #5cc49a;
+  --warn: #f2b544;
+  --err: #f0716a;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-inset: var(--bg-inset);
+  --color-line: var(--border-line);
+  --color-ink: var(--text-ink);
+  --color-muted: var(--text-muted);
+  --color-subtle: var(--text-subtle);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-err: var(--err);
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    background-color: var(--bg-canvas);
+    color: var(--text-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  * {
+    border-color: var(--border-line);
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    outline-color: var(--accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Subtle IDE scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text-subtle) 35%, transparent);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--text-subtle) 55%, transparent);
+}
+
+/* Safe-area bottom padding helper for Android gesture bars */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* CodeMirror 6 sizing and gutter tweaks */
+.cm-editor {
+  height: 100%;
+  background: var(--bg-inset);
+  color: var(--text-ink);
+  font-family: var(--font-mono);
+}
+.cm-editor.cm-focused {
+  outline: none;
+}
+.cm-scroller {
+  overflow: auto;
+  font-family: var(--font-mono);
+  -webkit-overflow-scrolling: touch;
+}
+.cm-gutters {
+  background: var(--bg-surface) !important;
+  color: var(--text-subtle) !important;
+  border-right: 1px solid var(--border-line) !important;
+}
+.cm-activeLineGutter {
+  background: var(--accent-soft) !important;
+  color: var(--text-ink) !important;
+}
+.cm-activeLine {
+  background: color-mix(in srgb, var(--text-ink) 4%, transparent) !important;
+}
+.cm-breakpoint-gutter {
+  width: 18px;
+  cursor: pointer;
+}
+.cm-breakpoint-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--err);
+  margin-left: 5px;
+  vertical-align: middle;
+}
+.cm-debug-paused-line {
+  background: color-mix(in srgb, var(--accent) 22%, transparent) !important;
+}

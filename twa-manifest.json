@@ -1,0 +1,31 @@
+{
+  "packageId": "app.uade.ide",
+  "host": "ais-pre-4wianxyrtxxsc2cppjdgek-942035403288.europe-west2.run.app",
+  "name": "UADE — Mobile Code Workspace",
+  "launcherName": "UADE",
+  "display": "standalone",
+  "themeColor": "#14181F",
+  "navigationColor": "#14181F",
+  "navigationColorDark": "#14181F",
+  "navigationDividerColor": "#2C3545",
+  "navigationDividerColorDark": "#2C3545",
+  "backgroundColor": "#14181F",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://ais-pre-4wianxyrtxxsc2cppjdgek-942035403288.europe-west2.run.app/pwa-512x512.png",
+  "maskableIconUrl": "https://ais-pre-4wianxyrtxxsc2cppjdgek-942035403288.europe-west2.run.app/pwa-maskable-512x512.png",
+  "splashScreenFadeOutDuration": 250,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "uade-release"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://ais-pre-4wianxyrtxxsc2cppjdgek-942035403288.europe-west2.run.app/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "orientation": "default",
+  "fingerprints": []
+}

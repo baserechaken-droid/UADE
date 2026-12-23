@@ -1,0 +1,8 @@
+{
+  "hash": "133b983c94e71b3b968209e805a368876c6dbc09d9c471288b96fd3387f9cb1d",
+  "toolchain": "G++ (C++)",
+  "commandDisplay": "g++ main.cpp -o app && ./app",
+  "artifactName": "app",
+  "diagnostics": [],
+  "builtAt": "2026-12-22T06:26:06.508Z"
+}

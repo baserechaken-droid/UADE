@@ -1,0 +1,23 @@
+{
+  "packageId": "dev.uade.ide",
+  "name": "UADE — Universal Android IDE",
+  "launcherName": "UADE IDE",
+  "display": "standalone",
+  "themeColor": "#0B0D11",
+  "navigationColor": "#0B0D11",
+  "backgroundColor": "#0B0D11",
+  "startUrl": "/",
+  "orientation": "any",
+  "fallbackType": "customtabs",
+  "minSdkVersion": 29,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "uade-release"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "iconUrl": "https://YOUR_PUBLISHED_HOST/pwa-512x512.png",
+  "maskableIconUrl": "https://YOUR_PUBLISHED_HOST/pwa-maskable-512x512.png",
+  "webManifestUrl": "https://YOUR_PUBLISHED_HOST/manifest.webmanifest",
+  "generatorApp": "bubblewrap-cli"
+}
